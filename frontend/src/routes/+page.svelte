@@ -101,9 +101,16 @@
     </div>
   {:else if pollenData.length > 0}
     <div class="bg-white rounded-2xl shadow-sm p-5">
-      <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-        Aktuálna peľová situácia
-      </h3>
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide">
+          Peľová situácia
+        </h3>
+        {#if pollenData[0]?.week_number !== week}
+          <span class="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+            týždeň {pollenData[0]?.week_number} (predchádzajúci)
+          </span>
+        {/if}
+      </div>
       <div class="space-y-2">
         {#each pollenData.flatMap(d => d.allergens || []) as allergen}
           <div class="flex items-center justify-between">
