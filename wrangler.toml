@@ -8,7 +8,7 @@ crons = ["0 8 * * 1"]  # Každý pondelok o 8:00 UTC
 [[d1_databases]]
 binding = "DB"
 database_name = "pollen-diary-db"
-database_id = "LOCAL_DEV_DB"
+database_id = "604920d7-ad1a-4d51-9ef9-b55f4745e574"
 
 [vars]
 # Google Pollen API key - nastav cez: wrangler secret put GOOGLE_API_KEY

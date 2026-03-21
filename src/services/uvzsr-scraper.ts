@@ -64,8 +64,8 @@ export function parseUVZSRHtml(html: string): PollenAllergen[] {
 
   // Hľadáme vzory ako "breza - vysoká", "trávy - stredná koncentrácia"
   const patterns = [
-    /(\w+)\s*[-–]\s*(veľmi\s+)?(nízka|stredná|vysoká)/gi,
-    /koncentráci[aeu]\s+(\w+)\s*:?\s*(veľmi\s+)?(nízka|stredná|vysoká)/gi,
+    /([\p{L}]+)\s*[-–]\s*(veľmi\s+)?(nízka|stredná|vysoká)/giu,
+    /koncentráci[aeu]\s+([\p{L}]+)\s*:?\s*(veľmi\s+)?(nízka|stredná|vysoká)/giu,
   ];
 
   for (const pattern of patterns) {

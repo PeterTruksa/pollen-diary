@@ -26,7 +26,7 @@ export async function handleCron(env: Env) {
   }
 }
 
-async function fetchAndStorePollenData(env: Env, user: User, week: number, year: number) {
+export async function fetchAndStorePollenData(env: Env, user: User, week: number, year: number) {
   // Google Pollen API
   try {
     const googleAllergens = await fetchGooglePollen(

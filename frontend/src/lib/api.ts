@@ -62,6 +62,7 @@ export const getEntries = (year: number) =>
 
 // Pollen
 export const getCurrentPollen = () => request<any[]>('/api/pollen/current');
+export const refreshPollen = () => request<any[]>('/api/pollen/refresh', { method: 'POST' });
 export const getPollenYear = (year: number) => request<any[]>(`/api/pollen/${year}`);
 
 // Summary

@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
-import type { Env, PollenData } from '../types';
+import type { Env, PollenData, User } from '../types';
+import { fetchAndStorePollenData } from '../cron/fetch-pollen';
 
 const pollen = new Hono<{ Bindings: Env; Variables: { userId: string } }>();
 
@@ -16,6 +17,36 @@ pollen.get('/current', async (c) => {
     .all<PollenData>();
 
   // Parse JSON allergens
+  const parsed = results.map((r) => ({
+    ...r,
+    allergens: JSON.parse(r.allergens as unknown as string),
+  }));
+
+  return c.json(parsed);
+});
+
+// Manuálne spustenie načítania peľových dát pre aktuálneho používateľa
+pollen.post('/refresh', async (c) => {
+  const userId = c.get('userId');
+  const now = new Date();
+  const { week, year } = getISOWeekImport(now);
+
+  const user = await c.env.DB.prepare('SELECT * FROM users WHERE id = ?')
+    .bind(userId)
+    .first<User>();
+
+  if (!user) {
+    return c.json({ error: 'Používateľ nenájdený' }, 404);
+  }
+
+  await fetchAndStorePollenData(c.env, user, week, year);
+
+  const { results } = await c.env.DB.prepare(
+    'SELECT * FROM pollen_data WHERE user_id = ? AND week_number = ? AND year = ? ORDER BY source'
+  )
+    .bind(userId, week, year)
+    .all<PollenData>();
+
   const parsed = results.map((r) => ({
     ...r,
     allergens: JSON.parse(r.allergens as unknown as string),

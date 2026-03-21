@@ -1,10 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getCurrentPollen, getEntry, saveEntry } from '$lib/api';
+  import { getCurrentPollen, refreshPollen, getEntry, saveEntry } from '$lib/api';
   import { SYMPTOM_FIELDS, LEVEL_LABELS, LEVEL_COLORS } from '$lib/constants';
 
   let pollenData: any[] = [];
   let loading = true;
+  let refreshing = false;
   let saving = false;
   let saved = false;
   let error = '';
@@ -51,6 +52,17 @@
       loading = false;
     }
   });
+
+  async function handleRefresh() {
+    refreshing = true;
+    try {
+      pollenData = await refreshPollen();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      refreshing = false;
+    }
+  }
 
   async function handleSave() {
     saving = true;
@@ -105,8 +117,15 @@
       </div>
     </div>
   {:else}
-    <div class="bg-amber-50 rounded-2xl p-4 text-sm text-amber-700">
-      Peľové dáta ešte neboli načítané. Budú dostupné po najbližšom pondelkovom crone.
+    <div class="bg-amber-50 rounded-2xl p-4 text-sm text-amber-700 flex items-center justify-between gap-3">
+      <span>Peľové dáta pre tento týždeň ešte nie sú k dispozícii.</span>
+      <button
+        on:click={handleRefresh}
+        disabled={refreshing}
+        class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 disabled:opacity-50 transition-colors"
+      >
+        {refreshing ? 'Načítavam...' : 'Načítať teraz'}
+      </button>
     </div>
   {/if}
 
