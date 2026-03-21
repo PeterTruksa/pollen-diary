@@ -1,0 +1,23 @@
+{
+  "name": "pollen-diary",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate": "wrangler d1 execute pollen-diary-db --local --file=src/db/schema.sql",
+    "db:migrate:remote": "wrangler d1 execute pollen-diary-db --remote --file=src/db/schema.sql",
+    "frontend:dev": "cd frontend && npm run dev",
+    "frontend:build": "cd frontend && npm run build",
+    "frontend:deploy": "wrangler pages deploy frontend/build --project-name=pollen-diary"
+  },
+  "dependencies": {
+    "hono": "^4.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20240620.0",
+    "typescript": "^5.5.0",
+    "wrangler": "^3.60.0"
+  }
+}

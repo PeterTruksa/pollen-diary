@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+frontend/build/
+frontend/.svelte-kit/
+.DS_Store
+frontend/.env.production
+frontend/.env.local
