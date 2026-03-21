@@ -30,24 +30,37 @@ export async function registerServiceWorker(): Promise<ServiceWorkerRegistration
 
 export async function subscribeToPush(): Promise<boolean> {
   if (!VAPID_PUBLIC_KEY) {
-    console.error('VAPID_PUBLIC_KEY not set');
-    return false;
+    throw new Error('Push notifikácie nie sú nakonfigurované na tomto serveri');
   }
 
-  try {
-    const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    });
-
-    await savePushSubscription(subscription);
-    pushEnabled.set(true);
-    return true;
-  } catch (e) {
-    console.error('Push subscription failed:', e);
-    return false;
+  if (!('Notification' in window)) {
+    throw new Error('Váš prehliadač nepodporuje push notifikácie');
   }
+
+  if (!('serviceWorker' in navigator)) {
+    throw new Error('Váš prehliadač nepodporuje service workers');
+  }
+
+  if (Notification.permission === 'denied') {
+    throw new Error('Push notifikácie boli zamietnuté. Povoľ ich v nastaveniach prehliadača a skús znovu.');
+  }
+
+  if (Notification.permission === 'default') {
+    const permission = await Notification.requestPermission();
+    if (permission !== 'granted') {
+      throw new Error('Push notifikácie neboli povolené');
+    }
+  }
+
+  const registration = await navigator.serviceWorker.ready;
+  const subscription = await registration.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+  });
+
+  await savePushSubscription(subscription);
+  pushEnabled.set(true);
+  return true;
 }
 
 export async function unsubscribeFromPush(): Promise<boolean> {

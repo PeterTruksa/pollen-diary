@@ -154,7 +154,7 @@
   }
 
   function severityLabel(v: number): string {
-    return ['Ziadne', 'Minimalne', 'Mierne', 'Stredne', 'Silne', 'Velmi silne'][v];
+    return ['Žiadne', 'Minimálne', 'Mierne', 'Stredné', 'Silné', 'Veľmi silné'][v];
   }
 
   function severityColor(v: number): string {
@@ -162,14 +162,14 @@
   }
 
   function severityInterpretation(v: number): string {
-    return ['Ziadne priznaky', 'Minimalne priznaky', 'Mierne priznaky', 'Stredne priznaky', 'Silne priznaky', 'Velmi silne priznaky'][v];
+    return ['Žiadne príznaky', 'Minimálne príznaky', 'Mierne príznaky', 'Stredné príznaky', 'Silné príznaky', 'Veľmi silné príznaky'][v];
   }
 </script>
 
 <div class="space-y-6">
   <div class="text-center">
-    <h2 class="text-lg font-semibold text-gray-700">Tyzden {week}, {year}</h2>
-    <p class="text-sm text-gray-400">Ako sa citis tento tyzden?</p>
+    <h2 class="text-lg font-semibold text-gray-700 dark:text-gray-300">Týždeň {week}, {year}</h2>
+    <p class="text-sm text-gray-400 dark:text-gray-500">Ako sa cítiš tento týždeň?</p>
   </div>
 
   <!-- Last week reference -->
@@ -179,19 +179,19 @@
         class="text-xs font-medium px-3 py-1 rounded-full"
         style="color: {severityColor(prevWeekSeverity)}; background: {severityColor(prevWeekSeverity)}20"
       >
-        Minuly tyzden: intenzita {prevWeekSeverity}/5
+        Minulý týždeň: intenzita {prevWeekSeverity}/5
       </span>
     </div>
   {/if}
 
   <!-- Draft loaded banner -->
   {#if draftLoaded}
-    <div class="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl p-3 text-sm text-blue-700">
-      <span>Nacitany koncept -- neulozene zmeny z predchadzajucej navstevy</span>
+    <div class="flex items-center justify-between bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-3 text-sm text-blue-700 dark:text-blue-400">
+      <span>Načítaný koncept — neuložené zmeny z predchádzajúcej návštevy</span>
       <button
         on:click={dismissDraft}
-        class="shrink-0 ml-2 text-blue-400 hover:text-blue-600"
-        aria-label="Zavriet oznamenie o koncepte"
+        class="shrink-0 ml-2 text-blue-400 hover:text-blue-600 dark:hover:text-blue-300"
+        aria-label="Zavrieť oznámenie o koncepte"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -200,45 +200,45 @@
     </div>
   {/if}
 
-  <!-- Pelova situacia -->
+  <!-- Peľová situácia -->
   {#if loading}
-    <div class="bg-white rounded-2xl shadow-sm p-6 text-center text-gray-400">
-      Nacitavam pelove data...
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-6 text-center text-gray-400 dark:text-gray-500">
+      Načítavam peľové dáta...
     </div>
   {:else if pollenData.length > 0}
-    <div class="bg-emerald-50 rounded-2xl shadow-sm p-5 border-l-4 border-emerald-400">
+    <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl shadow-sm p-5 border-l-4 border-emerald-400 dark:border-emerald-600">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide">
-          Pelova situacia
+        <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          Peľová situácia
         </h3>
         {#if pollenData[0]?.week_number !== week}
-          <span class="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
-            tyzden {pollenData[0]?.week_number} (predchadzajuci)
+          <span class="text-xs text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-700 px-2 py-0.5 rounded-full">
+            týždeň {pollenData[0]?.week_number} (predchádzajúci)
           </span>
         {/if}
       </div>
       <div class="space-y-2">
         {#each pollenData.flatMap(d => d.allergens || []) as allergen}
           <div class="flex items-center justify-between">
-            <span class="text-sm">{allergen.name_sk}</span>
+            <span class="text-sm dark:text-gray-300">{allergen.name_sk}</span>
             <span class="flex items-center gap-2">
               <span class="inline-block w-3 h-3 rounded-full {LEVEL_COLORS[allergen.level] || 'bg-gray-300'}"></span>
-              <span class="text-xs text-gray-500">{LEVEL_LABELS[allergen.level] || allergen.level}</span>
+              <span class="text-xs text-gray-500 dark:text-gray-400">{LEVEL_LABELS[allergen.level] || allergen.level}</span>
             </span>
           </div>
         {/each}
       </div>
     </div>
   {:else}
-    <div class="bg-amber-50 rounded-2xl p-4 text-sm text-amber-700 flex items-center justify-between gap-3">
-      <span>Pelove data pre tento tyzden este nie su k dispozicii.</span>
+    <div class="bg-amber-50 dark:bg-amber-900/20 rounded-2xl p-4 text-sm text-amber-700 dark:text-amber-400 flex items-center justify-between gap-3">
+      <span>Peľové dáta pre tento týždeň ešte nie sú k dispozícii.</span>
       <button
         on:click={handleRefresh}
         disabled={refreshing}
-        class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-200 hover:bg-amber-300 disabled:opacity-50 transition-colors"
-        aria-label="Nacitat pelove data"
+        class="shrink-0 text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-200 dark:bg-amber-800 hover:bg-amber-300 dark:hover:bg-amber-700 disabled:opacity-50 transition-colors"
+        aria-label="Načítať peľové dáta"
       >
-        {refreshing ? 'Nacitavam...' : 'Nacitat teraz'}
+        {refreshing ? 'Načítavam...' : 'Načítať teraz'}
       </button>
     </div>
   {/if}
@@ -248,39 +248,39 @@
     <button
       on:click={quickNoSymptoms}
       disabled={saving}
-      class="w-full py-3 rounded-xl font-medium text-emerald-700 border-2 border-emerald-300 bg-emerald-50 hover:bg-emerald-100 disabled:opacity-50 transition-colors text-sm"
-      aria-label="Zaznamenat tyzden bez symptomov"
+      class="w-full py-3 rounded-xl font-medium text-emerald-700 dark:text-emerald-400 border-2 border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 disabled:opacity-50 transition-colors text-sm"
+      aria-label="Zaznamenať týždeň bez symptómov"
     >
       <svg class="w-5 h-5 inline-block mr-1 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
       </svg>
-      Tento tyzden som bez symptomov
+      Tento týždeň som bez symptómov
     </button>
   {/if}
 
   <!-- Section label -->
-  <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide">Tvoje symptomy tento tyzden</p>
+  <p class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide">Tvoje symptómy tento týždeň</p>
 
-  <!-- Formular symptomov -->
-  <div class="bg-white rounded-2xl shadow-sm p-5 space-y-5">
+  <!-- Formulár symptómov -->
+  <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-5 space-y-5">
 
     <!-- Edit vs. New indicator -->
     <div class="flex justify-end">
       {#if isExisting}
-        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-200">
-          Upravujes zaznam z tohto tyzdna
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-700">
+          Upravuješ záznam z tohto týždňa
         </span>
       {:else}
-        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-50 text-gray-500 border border-gray-200">
-          + Novy zaznam
+        <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 border border-gray-200 dark:border-gray-600">
+          + Nový záznam
         </span>
       {/if}
     </div>
 
-    <!-- Celkova intenzita -->
+    <!-- Celková intenzita -->
     <div>
       <div class="flex justify-between items-center mb-2">
-        <span class="font-medium">Celkova intenzita</span>
+        <span class="font-medium dark:text-gray-200">Celková intenzita</span>
         <span
           class="text-sm font-semibold px-2 py-0.5 rounded-full"
           style="color: {severityColor(form.overall_severity)}; background: {severityColor(form.overall_severity)}20"
@@ -291,7 +291,7 @@
       <div
         class="flex gap-1.5"
         role="group"
-        aria-label="Celkova intenzita: {form.overall_severity}/5"
+        aria-label="Celková intenzita: {form.overall_severity}/5"
       >
         {#each [0, 1, 2, 3, 4, 5] as val}
           <button
@@ -299,7 +299,7 @@
             class="flex-1 h-10 rounded-lg text-sm font-medium transition-colors
               {form.overall_severity === val
                 ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-white text-gray-500 border border-gray-200 hover:border-gray-300'}"
+                : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'}"
             aria-label="Intenzita {val}"
             aria-pressed={form.overall_severity === val}
           >
@@ -312,12 +312,12 @@
       </p>
     </div>
 
-    <!-- Jednotlive symptomy -->
+    <!-- Jednotlivé symptómy -->
     {#each SYMPTOM_FIELDS as field}
       <div>
         <div class="flex justify-between items-center mb-1.5">
-          <span class="text-sm">{field.icon} {field.label}</span>
-          <span class="text-xs text-gray-400">{form[field.key]}/5</span>
+          <span class="text-sm dark:text-gray-300">{field.icon} {field.label}</span>
+          <span class="text-xs text-gray-400 dark:text-gray-500">{form[field.key]}/5</span>
         </div>
         <div
           class="flex gap-1.5"
@@ -330,7 +330,7 @@
               class="flex-1 h-9 rounded-lg text-sm font-medium transition-colors
                 {form[field.key] === val
                   ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-white text-gray-500 border border-gray-200 hover:border-gray-300'}"
+                  : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'}"
               aria-label="{field.label} {val}"
               aria-pressed={form[field.key] === val}
             >
@@ -343,30 +343,30 @@
 
     <!-- Lieky -->
     <div>
-      <label for="medication" class="text-sm font-medium block mb-1">Lieky</label>
+      <label for="medication" class="text-sm font-medium block mb-1 dark:text-gray-200">Lieky</label>
       <input
         id="medication"
         type="text"
         bind:value={form.medication_taken}
-        placeholder="Napr. Cetirizin, Flonase..."
-        class="w-full border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        placeholder="Napr. Cetirizín, Flonase..."
+        class="w-full border dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
       />
     </div>
 
-    <!-- Poznamky -->
+    <!-- Poznámky -->
     <div>
-      <label for="notes" class="text-sm font-medium block mb-1">Poznamky</label>
+      <label for="notes" class="text-sm font-medium block mb-1 dark:text-gray-200">Poznámky</label>
       <textarea
         id="notes"
         bind:value={form.notes}
-        placeholder="Cokolvek relevantne k tomuto tyzdnu..."
+        placeholder="Čokoľvek relevantné k tomuto týždňu..."
         rows="3"
-        class="w-full border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"
+        class="w-full border dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
       ></textarea>
     </div>
 
     {#if error}
-      <div class="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
+      <div class="flex items-start gap-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 rounded-xl p-3 text-sm text-red-700 dark:text-red-400">
         <span class="shrink-0 text-base">&#9888;&#65039;</span>
         <span>{error}</span>
       </div>
@@ -377,14 +377,14 @@
       disabled={saving}
       class="w-full py-3 rounded-xl font-medium text-white transition-colors
         {saved ? 'bg-green-500' : 'bg-emerald-600 hover:bg-emerald-700'} disabled:opacity-50"
-      aria-label={saving ? 'Ukladam zaznam' : saved ? 'Zaznam ulozeny' : 'Ulozit zaznam'}
+      aria-label={saving ? 'Ukladám záznam' : saved ? 'Záznam uložený' : 'Uložiť záznam'}
     >
       {#if saving}
-        Ukladam...
+        Ukladám...
       {:else if saved}
-        Ulozene!
+        Uložené!
       {:else}
-        Ulozit zaznam
+        Uložiť záznam
       {/if}
     </button>
   </div>

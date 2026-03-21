@@ -1,11 +1,12 @@
 <script lang="ts">
   import '../app.css';
-  import { isAuthenticated, pushEnabled } from '$lib/stores';
+  import { isAuthenticated, pushEnabled, darkMode } from '$lib/stores';
   import { isLoggedIn, clearToken } from '$lib/api';
   import { registerServiceWorker } from '$lib/push';
   import { onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
+  import { browser } from '$app/environment';
 
   onMount(async () => {
     $isAuthenticated = isLoggedIn();
@@ -15,14 +16,22 @@
     if ($isAuthenticated) {
       await registerServiceWorker();
     }
+    const saved = localStorage.getItem('darkMode');
+    if (saved === 'true') {
+      $darkMode = true;
+    }
   });
+
+  $: if (browser) {
+    document.documentElement.classList.toggle('dark', $darkMode);
+  }
 
   $: currentPath = $page.url.pathname;
 
   const tabs = [
-    { href: '/', label: 'Zaznam', activePath: '/' },
-    { href: '/history', label: 'Historia', activePath: '/history' },
-    { href: '/summary', label: 'Suhrn', activePath: '/summary' },
+    { href: '/', label: 'Záznam', activePath: '/' },
+    { href: '/history', label: 'História', activePath: '/history' },
+    { href: '/summary', label: 'Súhrn', activePath: '/summary' },
     { href: '/settings', label: 'Nastavenia', activePath: '/settings' },
   ] as const;
 
@@ -38,16 +47,16 @@
 
   <!-- Bottom Tab Bar -->
   <nav
-    class="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200"
+    class="fixed bottom-0 left-0 right-0 z-50 bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700"
     style="padding-bottom: env(safe-area-inset-bottom)"
-    aria-label="Hlavna navigacia"
+    aria-label="Hlavná navigácia"
   >
     <div class="max-w-lg mx-auto flex justify-around">
       {#each tabs as tab}
         <a
           href={tab.href}
           class="flex flex-col items-center justify-center py-2 px-3 min-h-[52px] flex-1 transition-colors
-            {isActive(tab.activePath, currentPath) ? 'text-emerald-600' : 'text-gray-400 hover:text-gray-600'}"
+            {isActive(tab.activePath, currentPath) ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}"
           aria-current={isActive(tab.activePath, currentPath) ? 'page' : undefined}
         >
           {#if tab.activePath === '/'}
