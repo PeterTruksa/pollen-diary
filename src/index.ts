@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import type { Env, User } from './types';
-import { auth, hashPin } from './api/auth';
+import type { Env, Session } from './types';
+import { auth } from './api/auth';
 import { entries } from './api/entries';
 import { settings } from './api/settings';
 import { pollen } from './api/pollen';
@@ -12,24 +12,41 @@ type AppEnv = { Bindings: Env; Variables: { userId: string } };
 
 const app = new Hono<AppEnv>();
 
-// CORS pre PWA frontend
-app.use('/api/*', cors({ origin: '*' }));
+// CORS — restricted to configured frontend origin
+app.use('/api/*', async (c, next) => {
+  const origin = c.env.CORS_ORIGIN || 'https://pollen-diary.pages.dev';
+  return cors({ origin })(c, next);
+});
 
-// Simple rate limiting for auth endpoints (per-isolate)
-const authAttempts = new Map<string, { count: number; resetAt: number }>();
+// D1-backed rate limiting for auth endpoints (shared across all isolates)
 app.use('/api/auth/*', async (c, next) => {
   const ip = c.req.header('cf-connecting-ip') || 'unknown';
-  const now = Date.now();
-  const entry = authAttempts.get(ip);
+  const windowMs = 15 * 60 * 1000;
+  const windowStart = new Date(Date.now() - windowMs).toISOString();
 
-  if (entry && entry.resetAt > now && entry.count >= 10) {
+  const row = await c.env.DB.prepare(
+    'SELECT attempts, window_start FROM auth_attempts WHERE ip = ?'
+  )
+    .bind(ip)
+    .first<{ attempts: number; window_start: string }>();
+
+  if (row && row.window_start > windowStart && row.attempts >= 10) {
     return c.json({ error: 'Prilis vela pokusov. Skus neskor.' }, 429);
   }
 
-  if (!entry || entry.resetAt <= now) {
-    authAttempts.set(ip, { count: 1, resetAt: now + 15 * 60 * 1000 });
+  const now = new Date().toISOString();
+  if (!row || row.window_start <= windowStart) {
+    await c.env.DB.prepare(
+      'INSERT OR REPLACE INTO auth_attempts (ip, attempts, window_start) VALUES (?, 1, ?)'
+    )
+      .bind(ip, now)
+      .run();
   } else {
-    entry.count++;
+    await c.env.DB.prepare(
+      'UPDATE auth_attempts SET attempts = attempts + 1 WHERE ip = ?'
+    )
+      .bind(ip)
+      .run();
   }
 
   await next();
@@ -38,7 +55,7 @@ app.use('/api/auth/*', async (c, next) => {
 // Auth routes (verejne)
 app.route('/api/auth', auth);
 
-// Auth middleware pre chránené endpointy
+// Session-based auth middleware pre chránené endpointy
 app.use('/api/*', async (c, next) => {
   if (c.req.path.startsWith('/api/auth')) return next();
 
@@ -47,15 +64,17 @@ app.use('/api/*', async (c, next) => {
     return c.json({ error: 'Chýba autorizácia' }, 401);
   }
 
-  const user = await c.env.DB.prepare('SELECT id FROM users WHERE pin_hash = ?')
+  const session = await c.env.DB.prepare(
+    "SELECT user_id FROM sessions WHERE token = ? AND expires_at > datetime('now')"
+  )
     .bind(token)
-    .first<User>();
+    .first<Session>();
 
-  if (!user) {
-    return c.json({ error: 'Neplatný token' }, 401);
+  if (!session) {
+    return c.json({ error: 'Neplatný alebo expirovaný token' }, 401);
   }
 
-  c.set('userId', user.id);
+  c.set('userId', session.user_id);
   await next();
 });
 

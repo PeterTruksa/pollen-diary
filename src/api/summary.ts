@@ -23,6 +23,9 @@ interface AllergenCorrelation {
 summary.get('/:year', async (c) => {
   const userId = c.get('userId');
   const year = parseInt(c.req.param('year'));
+  if (isNaN(year) || year < 2020 || year > 2100) {
+    return c.json({ error: 'Neplatný rok' }, 400);
+  }
 
   const { results: symptoms } = await c.env.DB.prepare(
     'SELECT * FROM symptom_entries WHERE user_id = ? AND year = ? ORDER BY week_number'

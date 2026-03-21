@@ -3,7 +3,7 @@ main = "src/index.ts"
 compatibility_date = "2024-06-20"
 
 [triggers]
-crons = ["0 8 * * 1"]  # Každý pondelok o 8:00 UTC
+crons = ["0 8 * * 1", "0 8 * * 3"]  # Pondelok (fetch + notifikácia) + streda (reminder)
 
 [[d1_databases]]
 binding = "DB"
@@ -11,5 +11,11 @@ database_name = "pollen-diary-db"
 database_id = "604920d7-ad1a-4d51-9ef9-b55f4745e574"
 
 [vars]
-# Google Pollen API key - nastav cez: wrangler secret put GOOGLE_API_KEY
-# VAPID keys - nastav cez: wrangler secret put VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY
+# Frontend origin for CORS — update if using a custom domain
+CORS_ORIGIN = "https://pollen-diary.pages.dev"
+# Contact email used in VAPID JWT sub claim (replace with your real email)
+VAPID_CONTACT_EMAIL = "your-email@example.com"
+# Secrets (set via wrangler secret put, not here):
+# wrangler secret put GOOGLE_API_KEY
+# wrangler secret put VAPID_PUBLIC_KEY
+# wrangler secret put VAPID_PRIVATE_KEY

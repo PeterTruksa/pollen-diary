@@ -41,7 +41,7 @@ export async function fetchGooglePollen(
 
   const response = await fetch(url.toString());
   if (!response.ok) {
-    throw new Error(`Google Pollen API error: ${response.status} ${await response.text()}`);
+    throw new Error(`Google Pollen API error: ${response.status} ${response.statusText}`);
   }
 
   const data = (await response.json()) as GooglePollenResponse;

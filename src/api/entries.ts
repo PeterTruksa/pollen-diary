@@ -57,6 +57,9 @@ entries.get('/:year/:week', async (c) => {
   const userId = c.get('userId');
   const year = parseInt(c.req.param('year'));
   const week = parseInt(c.req.param('week'));
+  if (isNaN(year) || isNaN(week) || year < 2020 || year > 2100 || week < 1 || week > 53) {
+    return c.json({ error: 'Neplatný rok alebo týždeň' }, 400);
+  }
 
   const entry = await c.env.DB.prepare(
     'SELECT * FROM symptom_entries WHERE user_id = ? AND week_number = ? AND year = ?'
@@ -71,6 +74,9 @@ entries.get('/:year/:week', async (c) => {
 entries.get('/:year', async (c) => {
   const userId = c.get('userId');
   const year = parseInt(c.req.param('year'));
+  if (isNaN(year) || year < 2020 || year > 2100) {
+    return c.json({ error: 'Neplatný rok' }, 400);
+  }
 
   const { results } = await c.env.DB.prepare(
     'SELECT * FROM symptom_entries WHERE user_id = ? AND year = ? ORDER BY week_number'

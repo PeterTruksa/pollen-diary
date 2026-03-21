@@ -96,7 +96,8 @@ async function sendWeeklyNotification(env: Env, user: User, week: number, year: 
     subscription,
     { title: 'Peľový Denník', body, url: '/' },
     env.VAPID_PUBLIC_KEY,
-    env.VAPID_PRIVATE_KEY
+    env.VAPID_PRIVATE_KEY,
+    env.VAPID_CONTACT_EMAIL
   );
 }
 
@@ -119,7 +120,8 @@ async function sendReminder(env: Env, user: User, week: number, year: number) {
         url: '/',
       },
       env.VAPID_PUBLIC_KEY,
-      env.VAPID_PRIVATE_KEY
+      env.VAPID_PRIVATE_KEY,
+      env.VAPID_CONTACT_EMAIL
     );
   }
 }

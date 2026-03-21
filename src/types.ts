@@ -3,11 +3,20 @@ export interface Env {
   GOOGLE_API_KEY: string;
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY: string;
+  VAPID_CONTACT_EMAIL: string;
+  CORS_ORIGIN: string;
+}
+
+export interface Session {
+  token: string;
+  user_id: string;
+  expires_at: string;
 }
 
 export interface User {
   id: string;
   pin_hash: string;
+  salt: string;
   location_name: string;
   latitude: number;
   longitude: number;
