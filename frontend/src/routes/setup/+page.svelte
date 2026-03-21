@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { register, login, setToken } from '$lib/api';
+  import { register, login, setToken, updateAllergens } from '$lib/api';
   import { isAuthenticated } from '$lib/stores';
   import { COMMON_ALLERGENS, LOCATIONS } from '$lib/constants';
   import { goto } from '$app/navigation';
 
-  let step = 1; // 1: PIN, 2: Lokalita, 3: Alergény
+  let step = 1; // 1: PIN, 2: Lokalita, 3: Alergeny
   let pin = '';
   let isNewUser = true;
   let error = '';
@@ -15,7 +15,7 @@
   async function handlePin() {
     error = '';
     if (pin.length < 4 || pin.length > 6 || !/^\d+$/.test(pin)) {
-      error = 'PIN musí mať 4-6 číslic';
+      error = 'PIN musi mat 4-6 cislic';
       return;
     }
 
@@ -30,9 +30,9 @@
         goto('/');
       }
     } catch (e: any) {
-      if (e.message.includes('už existuje')) {
+      if (e.message.includes('uz existuje')) {
         isNewUser = false;
-        error = 'Používateľ existuje. Zadaj svoj PIN na prihlásenie.';
+        error = 'Pouzivatel existuje. Zadaj svoj PIN na prihlasenie.';
       } else {
         error = e.message;
       }
@@ -52,6 +52,7 @@
 
   async function finish() {
     loading = true;
+    error = '';
     try {
       const res = await register({
         pin,
@@ -61,6 +62,19 @@
       });
       setToken(res.token);
       $isAuthenticated = true;
+
+      // Save selected allergens if any
+      if (selectedAllergens.size > 0) {
+        try {
+          await updateAllergens(
+            [...selectedAllergens].map(name => ({ allergen_name: name, confidence: 'suspected' }))
+          );
+        } catch (_) {
+          // Non-critical: proceed even if allergen save fails
+          console.error('Failed to save allergens during setup');
+        }
+      }
+
       goto('/');
     } catch (e: any) {
       error = e.message;
@@ -74,48 +88,52 @@
 
 <div class="min-h-[80vh] flex flex-col justify-center">
   <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold text-emerald-700 mb-2">Peľový Denník</h1>
-    <p class="text-gray-500">Sleduj svoje alergie a objavuj súvislosti</p>
+    <h1 class="text-3xl font-bold text-emerald-700 mb-2">Pelovy Dennik</h1>
+    <p class="text-gray-500">Sleduj svoje alergie a objavuj suvislosti</p>
   </div>
 
   {#if step === 1}
     <div class="bg-white rounded-2xl shadow-sm p-6">
       <h2 class="text-lg font-semibold mb-4">
-        {isNewUser ? 'Vytvor si PIN' : 'Prihlásenie'}
+        {isNewUser ? 'Vytvor si PIN' : 'Prihlasenie'}
       </h2>
       <p class="text-sm text-gray-500 mb-4">
-        PIN chráni tvoje dáta. Žiadne meno ani email nie sú potrebné.
+        PIN chrani tvoje data. Ziadne meno ani email nie su potrebne.
       </p>
       <input
         type="password"
         inputmode="numeric"
         maxlength="6"
         bind:value={pin}
-        placeholder="4-6 číslic"
+        placeholder="4-6 cislic"
         class="w-full text-center text-2xl tracking-[0.5em] border rounded-xl px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         on:keydown={(e) => e.key === 'Enter' && handlePin()}
+        aria-label="PIN kod"
       />
       {#if error}
-        <p class="text-red-500 text-sm mb-4">{error}</p>
+        <div class="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 mb-4">
+          <span class="shrink-0 text-base">&#9888;&#65039;</span>
+          <span>{error}</span>
+        </div>
       {/if}
       <button
         on:click={handlePin}
         disabled={loading}
         class="w-full bg-emerald-600 text-white py-3 rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-50"
       >
-        {isNewUser ? 'Pokračovať' : 'Prihlásiť sa'}
+        {isNewUser ? 'Pokracovat' : 'Prihlasit sa'}
       </button>
       <button
         on:click={() => { isNewUser = !isNewUser; error = ''; }}
         class="w-full mt-2 text-sm text-emerald-600 hover:underline"
       >
-        {isNewUser ? 'Už mám účet' : 'Vytvoriť nový účet'}
+        {isNewUser ? 'Uz mam ucet' : 'Vytvorit novy ucet'}
       </button>
     </div>
 
   {:else if step === 2}
     <div class="bg-white rounded-2xl shadow-sm p-6">
-      <h2 class="text-lg font-semibold mb-4">Kde sa nachádzaš?</h2>
+      <h2 class="text-lg font-semibold mb-4">Kde sa nachadzas?</h2>
       <div class="grid grid-cols-2 gap-2 mb-4">
         {#each LOCATIONS as loc}
           <button
@@ -133,15 +151,15 @@
         on:click={() => step = 3}
         class="w-full bg-emerald-600 text-white py-3 rounded-xl font-medium hover:bg-emerald-700"
       >
-        Pokračovať
+        Pokracovat
       </button>
     </div>
 
   {:else if step === 3}
     <div class="bg-white rounded-2xl shadow-sm p-6">
-      <h2 class="text-lg font-semibold mb-2">Na čo si myslíš, že si alergický?</h2>
+      <h2 class="text-lg font-semibold mb-2">Na co si myslis, ze si alergicky?</h2>
       <p class="text-sm text-gray-500 mb-4">
-        Nemusíš vedieť presne — appka ti pomôže zistiť korelácie.
+        Nemusis vediet presne -- appka ti pomoze zistit korelacie.
       </p>
 
       {#each categories as category}
@@ -164,7 +182,10 @@
       {/each}
 
       {#if error}
-        <p class="text-red-500 text-sm mb-4">{error}</p>
+        <div class="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700 mb-4">
+          <span class="shrink-0 text-base">&#9888;&#65039;</span>
+          <span>{error}</span>
+        </div>
       {/if}
 
       <button
@@ -172,7 +193,14 @@
         disabled={loading}
         class="w-full bg-emerald-600 text-white py-3 rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-50 mt-2"
       >
-        {loading ? 'Vytváram...' : 'Začať sledovanie'}
+        {loading ? 'Vytvaram...' : 'Zacat sledovanie'}
+      </button>
+      <button
+        on:click={finish}
+        disabled={loading}
+        class="w-full mt-2 text-sm text-gray-500 hover:text-gray-700 hover:underline"
+      >
+        Preskocit
       </button>
     </div>
   {/if}

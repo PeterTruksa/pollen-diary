@@ -1,17 +1,23 @@
 {
-  "name": "Peľový Denník",
-  "short_name": "Peľ Denník",
-  "description": "Sledovanie peľových alergií a symptómov",
+  "name": "Pelovy Dennik",
+  "short_name": "Pel Dennik",
+  "description": "Sledovanie pelovych alergii a symptomov",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f9fafb",
-  "theme_color": "#10b981",
+  "background_color": "#ffffff",
+  "theme_color": "#059669",
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

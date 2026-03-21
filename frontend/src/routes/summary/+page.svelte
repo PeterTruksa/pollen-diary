@@ -134,6 +134,15 @@
     }[v] || 'text-gray-600 bg-gray-50';
   }
 
+  function severityColor(v: number): string {
+    return ['#10b981', '#84cc16', '#eab308', '#f59e0b', '#ef4444', '#7c2d12'][Math.round(v)] || '#10b981';
+  }
+
+  function severityInterpretation(v: number): string {
+    const labels = ['Ziadne priznaky', 'Minimalne priznaky', 'Mierne priznaky', 'Stredne priznaky', 'Silne priznaky', 'Velmi silne priznaky'];
+    return labels[Math.round(v)] || '';
+  }
+
   function exportCSV() {
     if (!data?.weeks) return;
     const header = 'Tyzden,Celkova intenzita,Kychanie,Upchaty nos,Tecuci nos,Svrbenie oci,Slzenie,Kasel,Unava,Kozne prejavy,Lieky,Poznamky,Pelove alergeny\n';
@@ -156,47 +165,68 @@
 
 <div class="space-y-6">
   <div class="flex items-center justify-between">
-    <h2 class="text-lg font-semibold text-gray-700">Ročný sumár</h2>
+    <h2 class="text-lg font-semibold text-gray-700">Rocny sumar</h2>
     <div class="flex items-center gap-2">
-      <button on:click={() => year--} class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm">&lt;</button>
+      <button
+        on:click={() => year--}
+        class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm flex items-center justify-center"
+        aria-label="Predchadzajuci rok"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+        </svg>
+      </button>
       <span class="font-medium">{year}</span>
       <button
         on:click={() => { if (year < currentYear) year++; }}
         disabled={year >= currentYear}
-        class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm disabled:opacity-30"
-      >&gt;</button>
+        class="w-8 h-8 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm disabled:opacity-30 flex items-center justify-center"
+        aria-label="Nasledujuci rok"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+        </svg>
+      </button>
     </div>
   </div>
 
   {#if loading}
-    <div class="text-center text-gray-400 py-12">Načítavam...</div>
+    <div class="text-center text-gray-400 py-12">Nacitavam...</div>
   {:else if error}
-    <div class="bg-red-50 rounded-2xl p-4 text-sm text-red-700">{error}</div>
+    <div class="flex items-start gap-2 bg-red-50 border border-red-200 rounded-xl p-3 text-sm text-red-700">
+      <span class="shrink-0 text-base">&#9888;&#65039;</span>
+      <span>{error}</span>
+    </div>
   {:else if !data || data.totalWeeksLogged === 0}
     <div class="bg-white rounded-2xl shadow-sm p-8 text-center text-gray-400">
-      Pre rok {year} nemáš dosť dát na sumár.
+      Pre rok {year} nemas dost dat na sumar.
     </div>
   {:else}
-    <!-- Štatistiky -->
-    <div class="grid grid-cols-2 gap-3">
+    <!-- Hero Metric: Average Severity -->
+    <div class="bg-white rounded-2xl shadow-sm p-6 text-center">
+      <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Priemerna intenzita</p>
+      <div class="text-5xl font-bold" style="color: {severityColor(data.avgSeverity)}">
+        {data.avgSeverity}
+      </div>
+      <p class="text-sm mt-1" style="color: {severityColor(data.avgSeverity)}">
+        {severityInterpretation(data.avgSeverity)}
+      </p>
+    </div>
+
+    <!-- Statistiky -->
+    <div class="grid grid-cols-3 gap-3">
       <div class="bg-white rounded-xl shadow-sm p-4 text-center">
         <div class="text-2xl font-bold text-emerald-600">{data.totalWeeksLogged}</div>
-        <div class="text-xs text-gray-400">Zaznamenaných týždňov</div>
+        <div class="text-xs text-gray-400">Zaznamanych tyzdnov</div>
       </div>
       <div class="bg-white rounded-xl shadow-sm p-4 text-center">
         <div class="text-2xl font-bold text-amber-600">{data.weeksWithSymptoms}</div>
-        <div class="text-xs text-gray-400">Týždňov so symptómami</div>
-      </div>
-      <div class="bg-white rounded-xl shadow-sm p-4 text-center">
-        <div class="text-2xl font-bold" style="color: {data.avgSeverity > 3 ? '#ef4444' : data.avgSeverity > 1 ? '#f59e0b' : '#10b981'}">
-          {data.avgSeverity}
-        </div>
-        <div class="text-xs text-gray-400">Priemerná intenzita</div>
+        <div class="text-xs text-gray-400">So symptomami</div>
       </div>
       {#if data.worstWeek}
         <div class="bg-white rounded-xl shadow-sm p-4 text-center">
           <div class="text-2xl font-bold text-red-600">T{data.worstWeek.week}</div>
-          <div class="text-xs text-gray-400">Najhoršia ({data.worstWeek.severity}/5)</div>
+          <div class="text-xs text-gray-400">Najhorsia ({data.worstWeek.severity}/5)</div>
         </div>
       {/if}
     </div>
@@ -204,20 +234,26 @@
     <!-- Casova os: symptomy vs. pel -->
     <div class="bg-white rounded-2xl shadow-sm p-5">
       <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Symptomy vs. pel v case</h3>
-      <canvas bind:this={timelineCanvas}></canvas>
+      <!-- svelte-ignore a11y-missing-attribute -->
+      <div role="img" aria-label="Ciarovy graf zobrazujuci intenzitu symptomov a pelovy index pocas tyzdnov v roku {year}">
+        <canvas bind:this={timelineCanvas}></canvas>
+      </div>
     </div>
 
     <!-- Top symptomy -->
     <div class="bg-white rounded-2xl shadow-sm p-5">
       <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Najcastejsie symptomy</h3>
-      <canvas bind:this={symptomsCanvas} style="max-height: 200px;"></canvas>
+      <!-- svelte-ignore a11y-missing-attribute -->
+      <div role="img" aria-label="Stlpcovy graf zobrazujuci najcastejsie symptomy zoradene podla priemernej intenzity v roku {year}">
+        <canvas bind:this={symptomsCanvas} style="max-height: 200px;"></canvas>
+      </div>
     </div>
 
-    <!-- Korelačná analýza -->
+    <!-- Korelacna analyza -->
     {#if data.correlations && data.correlations.length > 0}
       <div class="bg-white rounded-2xl shadow-sm p-5">
         <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">
-          Korelačná analýza: Reaguješ na...?
+          Korelacna analyza: Reagujes na...?
         </h3>
         <div class="space-y-3">
           {#each data.correlations as corr}
@@ -229,13 +265,13 @@
                 </span>
               </div>
               <div class="text-xs text-gray-400">
-                Korelácia: {corr.correlation} | Intenzita pri vysokom peľe: {corr.avg_severity_when_high}/5 | Pri nízkom: {corr.avg_severity_when_low}/5
+                Korelacia: {corr.correlation} | Intenzita pri vysokom peli: {corr.avg_severity_when_high}/5 | Pri nizkom: {corr.avg_severity_when_low}/5
               </div>
             </div>
           {/each}
         </div>
         <p class="text-xs text-gray-400 mt-3">
-          Korelácia &gt; 0.6 = pravdepodobná alergia. Odporúčame konzultáciu s alergológom.
+          Korelacia &gt; 0.6 = pravdepodobna alergia. Odporucame konzultaciu s alergologom.
         </p>
       </div>
     {/if}
@@ -244,8 +280,9 @@
     <button
       on:click={exportCSV}
       class="w-full bg-gray-100 text-gray-700 py-3 rounded-xl font-medium hover:bg-gray-200"
+      aria-label="Exportovat data do CSV suboru pre lekara"
     >
-      Exportovať CSV pre lekára
+      Exportovat CSV pre lekara
     </button>
   {/if}
 </div>
