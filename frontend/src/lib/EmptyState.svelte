@@ -38,7 +38,7 @@
       <!-- Lens outer ring -->
       <circle cx="45" cy="40" r="24" stroke="#c1d5c1" stroke-width="3" fill="transparent"/>
       <!-- Lens fill -->
-      <circle cx="45" cy="40" r="20" fill="#f2f5f2"/>
+      <circle cx="45" cy="40" r="20" class="lens-fill" fill="#f2f5f2"/>
       <!-- Leaf stem inside lens -->
       <path d="M45 52 Q45 40 45 30" stroke="#5a7a5a" stroke-width="2" stroke-linecap="round"/>
       <!-- Left leaf -->
@@ -76,3 +76,9 @@
     {/if}
   {/if}
 </div>
+
+<style>
+  :global(.dark) .lens-fill {
+    fill: #3a3630;
+  }
+</style>
