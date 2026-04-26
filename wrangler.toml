@@ -1,4 +1,4 @@
-name = "pollen-diary"
+name = "pollen-diary-frontend"
 main = "src/index.ts"
 compatibility_date = "2024-06-20"
 
