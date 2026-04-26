@@ -81,8 +81,9 @@ export async function scrapeUVZSR(): Promise<PollenAllergen[]> {
 
 export function parseUVZSRArticle(html: string): PollenAllergen[] {
   // Nájdeme journal-content-article s titulom obsahujúcim "týždeň" (nie language-switch ani footer)
+  // Hľadáme div s konkrétnym číslom týždňa (napr. "15. týždeň 2026"), nie generický "aktuálny týždeň"
   const weeklyArticleRegex =
-    /journal-content-article[^>]*data-analytics-asset-title="[^"]*t[yý][žz]de[ňn][^"]*"/i;
+    /journal-content-article[^>]*data-analytics-asset-title="[^"]*\d+\.\s*t[yý][žz]de[ňn][^"]*"/i;
   const match = weeklyArticleRegex.exec(html);
   if (!match) return [];
   const contentStart = match.index;
@@ -96,11 +97,12 @@ export function parseUVZSRArticle(html: string): PollenAllergen[] {
     .replace(/\s+/g, ' ');
 
   // Aktívne rastliny: nájdeme prvý <li> s dlhším zoznamom (Aktuálne druhy)
-  const liMatch = contentArea.match(/<li>([^<]{10,300})<\/li>/i);
+  // Používame [\s\S] namiesto [^<] pretože ÚVZSR obaľuje rastliny tagmi <em><strong>
+  const liMatch = contentArea.match(/<li>([\s\S]{10,500}?)<\/li>/i);
   const activeNames = new Set<string>();
 
   if (liMatch) {
-    const rawList = liMatch[1].toLowerCase();
+    const rawList = liMatch[1].replace(/<[^>]+>/g, ' ').toLowerCase();
     for (const entry of SK_STEMS) {
       if (entry.stems.some((s) => rawList.includes(s.toLowerCase()))) {
         activeNames.add(entry.name);

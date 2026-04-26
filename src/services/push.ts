@@ -129,6 +129,29 @@ async function encryptPayload(
   return result.buffer;
 }
 
+// Wrap a raw 32-byte P-256 private key scalar into a PKCS8 DER envelope
+// so that crypto.subtle.importKey('pkcs8', ...) accepts it.
+// Standard VAPID key generation tools (e.g. web-push generate-vapid-keys)
+// output raw base64url keys, not PKCS8.
+function wrapP256RawKeyInPkcs8(rawKey: Uint8Array): ArrayBuffer {
+  // DER structure: SEQUENCE { version, AlgorithmIdentifier, ECPrivateKey }
+  const header = new Uint8Array([
+    0x30, 0x41,                                           // SEQUENCE (65 bytes)
+    0x02, 0x01, 0x00,                                     // INTEGER version=0
+    0x30, 0x13,                                           // SEQUENCE AlgorithmIdentifier
+      0x06, 0x07, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x02, 0x01, // OID ecPublicKey
+      0x06, 0x08, 0x2a, 0x86, 0x48, 0xce, 0x3d, 0x03, 0x01, 0x07, // OID P-256
+    0x04, 0x27,                                           // OCTET STRING (39 bytes)
+      0x30, 0x25,                                         // SEQUENCE ECPrivateKey
+        0x02, 0x01, 0x01,                                 // INTEGER version=1
+        0x04, 0x20,                                       // OCTET STRING (32 bytes)
+  ]);
+  const pkcs8 = new Uint8Array(header.length + rawKey.length);
+  pkcs8.set(header);
+  pkcs8.set(rawKey, header.length);
+  return pkcs8.buffer;
+}
+
 // --- VAPID JWT + send ---
 
 export async function sendPushNotification(
@@ -158,7 +181,7 @@ export async function sendPushNotification(
 
     const cryptoKey = await crypto.subtle.importKey(
       'pkcs8',
-      base64urlToBytes(vapidPrivateKey).buffer,
+      wrapP256RawKeyInPkcs8(base64urlToBytes(vapidPrivateKey)),
       { name: 'ECDSA', namedCurve: 'P-256' },
       false,
       ['sign']

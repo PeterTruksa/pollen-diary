@@ -126,4 +126,13 @@ settings.put('/push', async (c) => {
   return c.json({ ok: true });
 });
 
+// Vymazať push subscription
+settings.delete('/push', async (c) => {
+  const userId = c.get('userId');
+  await c.env.DB.prepare('UPDATE users SET push_subscription = NULL WHERE id = ?')
+    .bind(userId)
+    .run();
+  return c.json({ ok: true });
+});
+
 export { settings };
