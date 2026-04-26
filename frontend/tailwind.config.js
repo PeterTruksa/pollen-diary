@@ -4,13 +4,30 @@ export default {
   darkMode: 'class',
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['DM Sans', 'system-ui', 'sans-serif'],
+        display: ['Playfair Display', 'Georgia', 'serif'],
+      },
       colors: {
+        sage: {
+          50: '#f2f5f2',
+          100: '#e0ebe0',
+          200: '#c1d5c1',
+          300: '#97b897',
+          400: '#6e9a6e',
+          500: '#5a7a5a',
+          600: '#496349',
+          700: '#3b503b',
+          800: '#2e3f2e',
+          900: '#1f2b1f',
+          950: '#131c13',
+        },
         pollen: {
-          none: '#10b981',
+          none: '#5a7a5a',
           low: '#84cc16',
-          moderate: '#f59e0b',
-          high: '#ef4444',
-          very_high: '#7c2d12',
+          moderate: '#eab308',
+          high: '#d4603a',
+          very_high: '#8b3a2a',
         },
       },
     },

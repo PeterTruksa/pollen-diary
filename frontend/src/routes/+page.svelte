@@ -158,7 +158,7 @@
   }
 
   function severityColor(v: number): string {
-    return ['#10b981', '#84cc16', '#eab308', '#f59e0b', '#ef4444', '#7c2d12'][v];
+    return ['#5a7a5a', '#84cc16', '#eab308', '#f59e0b', '#d4603a', '#8b3a2a'][v];
   }
 
   function severityInterpretation(v: number): string {
@@ -206,7 +206,7 @@
       Načítavam peľové dáta...
     </div>
   {:else if pollenData.length > 0}
-    <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-2xl shadow-sm p-5 border-l-4 border-emerald-400 dark:border-emerald-600">
+    <div class="bg-sage-50 dark:bg-sage-900/20 rounded-2xl shadow-sm p-5 border-l-4 border-sage-400 dark:border-sage-600">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
           Peľová situácia
@@ -248,7 +248,7 @@
     <button
       on:click={quickNoSymptoms}
       disabled={saving}
-      class="w-full py-3 rounded-xl font-medium text-emerald-700 dark:text-emerald-400 border-2 border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-900/30 disabled:opacity-50 transition-colors text-sm"
+      class="w-full py-3 rounded-xl font-medium text-sage-700 dark:text-sage-400 border-2 border-sage-300 dark:border-sage-700 bg-sage-50 dark:bg-sage-900/20 hover:bg-sage-100 dark:hover:bg-sage-900/30 disabled:opacity-50 transition-colors text-sm"
       aria-label="Zaznamenať týždeň bez symptómov"
     >
       <svg class="w-5 h-5 inline-block mr-1 -mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -296,10 +296,11 @@
         {#each [0, 1, 2, 3, 4, 5] as val}
           <button
             on:click={() => { form.overall_severity = val; }}
-            class="flex-1 h-10 rounded-lg text-sm font-medium transition-colors
+            class="flex-1 h-10 rounded-lg text-sm font-semibold transition-all duration-150
               {form.overall_severity === val
-                ? 'bg-emerald-600 text-white shadow-sm'
-                : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'}"
+                ? 'text-white shadow-md scale-105'
+                : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:scale-105'}"
+            style={form.overall_severity === val ? `background-color: ${severityColor(val)}` : ''}
             aria-label="Intenzita {val}"
             aria-pressed={form.overall_severity === val}
           >
@@ -327,10 +328,11 @@
           {#each [0, 1, 2, 3, 4, 5] as val}
             <button
               on:click={() => { form[field.key] = val; }}
-              class="flex-1 h-9 rounded-lg text-sm font-medium transition-colors
+              class="flex-1 h-9 rounded-lg text-sm font-semibold transition-all duration-150
                 {form[field.key] === val
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'}"
+                  ? 'text-white shadow-md scale-105'
+                  : 'bg-white dark:bg-gray-700 text-gray-500 dark:text-gray-300 border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:scale-105'}"
+              style={form[field.key] === val ? `background-color: ${severityColor(val)}` : ''}
               aria-label="{field.label} {val}"
               aria-pressed={form[field.key] === val}
             >
@@ -349,7 +351,7 @@
         type="text"
         bind:value={form.medication_taken}
         placeholder="Napr. Cetirizín, Flonase..."
-        class="w-full border dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
+        class="w-full border dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
       />
     </div>
 
@@ -361,7 +363,7 @@
         bind:value={form.notes}
         placeholder="Čokoľvek relevantné k tomuto týždňu..."
         rows="3"
-        class="w-full border dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
+        class="w-full border dark:border-gray-600 rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sage-500 resize-none bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 placeholder-gray-400 dark:placeholder-gray-500"
       ></textarea>
     </div>
 
@@ -375,8 +377,8 @@
     <button
       on:click={handleSave}
       disabled={saving}
-      class="w-full py-3 rounded-xl font-medium text-white transition-colors
-        {saved ? 'bg-green-500' : 'bg-emerald-600 hover:bg-emerald-700'} disabled:opacity-50"
+      class="w-full py-3 rounded-xl font-medium text-white transition-all duration-200
+        {saved ? 'bg-green-500 scale-[1.02]' : 'bg-sage-600 hover:bg-sage-700 active:scale-95'} disabled:opacity-50"
       aria-label={saving ? 'Ukladám záznam' : saved ? 'Záznam uložený' : 'Uložiť záznam'}
     >
       {#if saving}

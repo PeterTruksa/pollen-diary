@@ -88,7 +88,7 @@
 
 <div class="min-h-[80vh] flex flex-col justify-center">
   <div class="text-center mb-8">
-    <h1 class="text-3xl font-bold text-emerald-700 mb-2">Peľový Denník</h1>
+    <h1 class="text-3xl font-bold text-sage-700 mb-2">Peľový Denník</h1>
     <p class="text-gray-500 dark:text-gray-400">Sleduj svoje alergie a objavuj súvislosti</p>
   </div>
 
@@ -106,7 +106,7 @@
         maxlength="6"
         bind:value={pin}
         placeholder="4–6 číslic"
-        class="w-full text-center text-2xl tracking-[0.5em] border dark:border-gray-600 rounded-xl px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+        class="w-full text-center text-2xl tracking-[0.5em] border dark:border-gray-600 rounded-xl px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-sage-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
         on:keydown={(e) => e.key === 'Enter' && handlePin()}
         aria-label="PIN kód"
       />
@@ -119,13 +119,13 @@
       <button
         on:click={handlePin}
         disabled={loading}
-        class="w-full bg-emerald-600 text-white py-3 rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-50"
+        class="w-full bg-sage-600 text-white py-3 rounded-xl font-medium hover:bg-sage-700 disabled:opacity-50"
       >
         {isNewUser ? 'Pokračovať' : 'Prihlásiť sa'}
       </button>
       <button
         on:click={() => { isNewUser = !isNewUser; error = ''; }}
-        class="w-full mt-2 text-sm text-emerald-600 hover:underline"
+        class="w-full mt-2 text-sm text-sage-600 hover:underline"
       >
         {isNewUser ? 'Už mám účet' : 'Vytvoriť nový účet'}
       </button>
@@ -140,7 +140,7 @@
             on:click={() => selectedLocation = loc}
             class="px-4 py-2 rounded-xl text-sm border-2 transition-colors
               {selectedLocation.name === loc.name
-                ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-300'
+                ? 'border-sage-500 bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-300'
                 : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:text-gray-300'}"
           >
             {loc.name}
@@ -149,7 +149,7 @@
       </div>
       <button
         on:click={() => step = 3}
-        class="w-full bg-emerald-600 text-white py-3 rounded-xl font-medium hover:bg-emerald-700"
+        class="w-full bg-sage-600 text-white py-3 rounded-xl font-medium hover:bg-sage-700"
       >
         Pokračovať
       </button>
@@ -191,7 +191,7 @@
       <button
         on:click={finish}
         disabled={loading}
-        class="w-full bg-emerald-600 text-white py-3 rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-50 mt-2"
+        class="w-full bg-sage-600 text-white py-3 rounded-xl font-medium hover:bg-sage-700 disabled:opacity-50 mt-2"
       >
         {loading ? 'Vytváram...' : 'Začať sledovanie'}
       </button>

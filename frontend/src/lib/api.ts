@@ -51,6 +51,8 @@ export const updateAllergens = (allergens: { allergen_name: string; confidence: 
   request('/api/settings/allergens', { method: 'PUT', body: JSON.stringify({ allergens }) });
 export const savePushSubscription = (subscription: PushSubscription) =>
   request('/api/settings/push', { method: 'PUT', body: JSON.stringify({ subscription }) });
+export const deletePushSubscription = () =>
+  request('/api/settings/push', { method: 'DELETE' });
 
 // Entries
 export const saveEntry = (data: Record<string, any>) =>

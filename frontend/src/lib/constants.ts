@@ -37,12 +37,12 @@ export const LOCATIONS = [
 ] as const;
 
 export const SEVERITY_COLORS: Record<number, string> = {
-  0: '#10b981',
+  0: '#5a7a5a',
   1: '#84cc16',
   2: '#eab308',
   3: '#f59e0b',
-  4: '#ef4444',
-  5: '#7c2d12',
+  4: '#d4603a',
+  5: '#8b3a2a',
 };
 
 export const LEVEL_LABELS: Record<string, string> = {

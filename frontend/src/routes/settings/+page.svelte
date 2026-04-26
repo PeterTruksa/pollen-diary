@@ -151,7 +151,7 @@
         {:else}
           <button
             on:click={() => { editingLocation = !editingLocation; }}
-            class="text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium"
+            class="text-sm text-sage-600 dark:text-sage-400 hover:text-sage-700 dark:hover:text-sage-300 font-medium"
             aria-label="Zmeniť lokáciu"
           >
             {editingLocation ? 'Zrušiť' : 'Zmeniť lokáciu'}
@@ -166,7 +166,7 @@
               on:click={() => selectLocation(loc)}
               class="px-4 py-2 rounded-xl text-sm border-2 transition-colors
                 {locationName === loc.name
-                  ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-300'
+                  ? 'border-sage-500 bg-sage-50 dark:bg-sage-900/20 text-sage-800 dark:text-sage-300'
                   : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:text-gray-300'}"
             >
               {loc.name}
@@ -176,7 +176,7 @@
         <button
           on:click={saveLocation}
           disabled={locationSaving}
-          class="w-full bg-emerald-600 text-white py-2.5 rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-50 text-sm"
+          class="w-full bg-sage-600 text-white py-2.5 rounded-xl font-medium hover:bg-sage-700 disabled:opacity-50 text-sm"
         >
           {locationSaving ? 'Ukladám...' : 'Uložiť lokáciu'}
         </button>
@@ -207,7 +207,7 @@
           {/if}
           <button
             on:click={() => { editingAllergens = true; }}
-            class="text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 font-medium"
+            class="text-sm text-sage-600 dark:text-sage-400 hover:text-sage-700 dark:hover:text-sage-300 font-medium"
             aria-label="Upraviť alergény"
           >
             Upraviť
@@ -242,7 +242,7 @@
           <button
             on:click={saveAllergens}
             disabled={allergenSaving}
-            class="flex-1 bg-emerald-600 text-white py-2.5 rounded-xl font-medium hover:bg-emerald-700 disabled:opacity-50 text-sm"
+            class="flex-1 bg-sage-600 text-white py-2.5 rounded-xl font-medium hover:bg-sage-700 disabled:opacity-50 text-sm"
           >
             {allergenSaving ? 'Ukladám...' : 'Uložiť alergény'}
           </button>
@@ -259,7 +259,7 @@
           on:click={togglePush}
           disabled={pushLoading}
           class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out disabled:opacity-50
-            {$pushEnabled ? 'bg-emerald-600' : 'bg-gray-200 dark:bg-gray-600'}"
+            {$pushEnabled ? 'bg-sage-600' : 'bg-gray-200 dark:bg-gray-600'}"
           role="switch"
           aria-checked={$pushEnabled}
           aria-label="Push notifikácie {$pushEnabled ? 'zapnuté' : 'vypnuté'}"
@@ -293,7 +293,7 @@
         <button
           on:click={toggleDarkMode}
           class="relative inline-flex h-7 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out
-            {$darkMode ? 'bg-emerald-600' : 'bg-gray-200 dark:bg-gray-600'}"
+            {$darkMode ? 'bg-sage-600' : 'bg-gray-200 dark:bg-gray-600'}"
           role="switch"
           aria-checked={$darkMode}
           aria-label="Tmavý režim {$darkMode ? 'zapnutý' : 'vypnutý'}"

@@ -1,4 +1,4 @@
-import { savePushSubscription } from './api';
+import { savePushSubscription, deletePushSubscription } from './api';
 import { pushEnabled } from './stores';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY || '';
@@ -70,6 +70,7 @@ export async function unsubscribeFromPush(): Promise<boolean> {
     if (subscription) {
       await subscription.unsubscribe();
     }
+    await deletePushSubscription();
     pushEnabled.set(false);
     return true;
   } catch (e) {

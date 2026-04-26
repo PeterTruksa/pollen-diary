@@ -7,6 +7,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import { browser } from '$app/environment';
+  import { fly } from 'svelte/transition';
 
   onMount(async () => {
     $isAuthenticated = isLoggedIn();
@@ -38,12 +39,19 @@
   function isActive(tabPath: string, current: string): boolean {
     return tabPath === current;
   }
+
+  $: activeTabIndex = tabs.findIndex((t) => t.activePath === currentPath);
 </script>
 
 {#if $isAuthenticated}
-  <main class="max-w-lg mx-auto px-4 py-6 pb-24">
-    <slot />
-  </main>
+  {#key currentPath}
+    <main
+      class="max-w-lg mx-auto px-4 py-6 pb-24"
+      in:fly={{ y: 10, duration: 180, delay: 40 }}
+    >
+      <slot />
+    </main>
+  {/key}
 
   <!-- Bottom Tab Bar -->
   <nav
@@ -51,12 +59,23 @@
     style="padding-bottom: env(safe-area-inset-bottom)"
     aria-label="Hlavná navigácia"
   >
-    <div class="max-w-lg mx-auto flex justify-around">
-      {#each tabs as tab}
+    <div class="max-w-lg mx-auto flex justify-around relative">
+      <!-- Sliding active pill indicator -->
+      {#if activeTabIndex >= 0}
+        <div
+          class="absolute top-0 left-0 h-0.5 bg-sage-500 dark:bg-sage-400 rounded-full transition-all duration-200 ease-out"
+          style="width: 25%; transform: translateX({activeTabIndex * 100}%)"
+          aria-hidden="true"
+        ></div>
+      {/if}
+
+      {#each tabs as tab, i}
         <a
           href={tab.href}
-          class="flex flex-col items-center justify-center py-2 px-3 min-h-[52px] flex-1 transition-colors
-            {isActive(tab.activePath, currentPath) ? 'text-emerald-600 dark:text-emerald-400' : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}"
+          class="flex flex-col items-center justify-center py-2 px-3 min-h-[52px] flex-1 transition-all duration-150
+            {isActive(tab.activePath, currentPath)
+              ? 'text-sage-600 dark:text-sage-400 scale-105'
+              : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'}"
           aria-current={isActive(tab.activePath, currentPath) ? 'page' : undefined}
         >
           {#if tab.activePath === '/'}
