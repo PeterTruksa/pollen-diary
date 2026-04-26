@@ -36,7 +36,7 @@
   {:else}
     <svg width="100" height="88" viewBox="0 0 100 88" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <!-- Lens outer ring -->
-      <circle cx="45" cy="40" r="24" stroke="#c1d5c1" stroke-width="3" fill="white"/>
+      <circle cx="45" cy="40" r="24" stroke="#c1d5c1" stroke-width="3" fill="transparent"/>
       <!-- Lens fill -->
       <circle cx="45" cy="40" r="20" fill="#f2f5f2"/>
       <!-- Leaf stem inside lens -->
@@ -68,6 +68,7 @@
       </a>
     {:else}
       <button
+        type="button"
         class="mt-1 bg-sage-100 dark:bg-sage-900/30 text-sage-800 dark:text-sage-300 px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-sage-200 dark:hover:bg-sage-900/50 transition-colors"
       >
         {cta.label}
