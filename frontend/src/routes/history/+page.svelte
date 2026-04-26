@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { getEntries, getPollenYear } from '$lib/api';
   import { LEVEL_COLORS, LEVEL_LABELS, SYMPTOM_FIELDS } from '$lib/constants';
+  import EmptyState from '$lib/EmptyState.svelte';
 
   const currentYear = new Date().getFullYear();
   let year = currentYear;
@@ -90,9 +91,12 @@
   {#if loading}
     <div class="text-center text-gray-400 dark:text-gray-500 py-12">Načítavam...</div>
   {:else if entries.length === 0}
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm p-8 text-center text-gray-400 dark:text-gray-500">
-      Pre rok {year} nemáš žiadne záznamy.
-    </div>
+    <EmptyState
+      illustration="history"
+      heading="Zatiaľ žiadne záznamy"
+      subtext="Pre rok {year} ešte nemáš žiadny týždenný záznam."
+      cta={{ label: 'Pridať prvý záznam →', href: '/' }}
+    />
   {:else}
     <!-- Severity Heatmap Strip -->
     <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4">
@@ -156,7 +160,7 @@
 
         <!-- Expanded detail -->
         {#if expandedWeek === entry.week_number}
-          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 ml-2 border-l-4 border-emerald-400 dark:border-emerald-600">
+          <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm p-4 ml-2 border-l-4 border-sage-400 dark:border-sage-600">
             <p class="text-xs font-semibold text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2">Detail symptómov</p>
             <div class="grid grid-cols-2 gap-x-4 gap-y-1.5">
               {#each SYMPTOM_FIELDS as field}
